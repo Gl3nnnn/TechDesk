@@ -56,6 +56,9 @@ $user_role = $is_logged_in ? $_SESSION['role'] : null;
                                 Admin
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                <li><a class="dropdown-item" href="submit_ticket.php">Create Ticket</a></li>
+                                <li><a class="dropdown-item" href="view_tickets.php">View Tickets</a></li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="admin_reports.php">Reports</a></li>
                                 <li><a class="dropdown-item" href="admin_analytics.php"><span style="font-size: 1.2em;">📊</span> Data and Analytics</a></li>
                                 <li><a class="dropdown-item" href="admin_settings.php">Settings</a></li>

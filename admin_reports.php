@@ -89,9 +89,6 @@ $agent_stats = $pdo->query("SELECT u.username, COUNT(t.id) as closed_tickets FRO
         </div>
     </div>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
-
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
+ 
 </body>
 </html>

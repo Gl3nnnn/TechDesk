@@ -243,8 +243,7 @@ $faqs = $stmt->fetchAll();
     </div>
 
     <script src="script.js"></script>
-    <script src="chat.js"></script>
-    <?php include 'chat_widget.php'; ?>
+  
 
     <script>
         function editFaq(id, question, answer, category) {

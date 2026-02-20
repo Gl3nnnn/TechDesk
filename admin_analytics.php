@@ -295,10 +295,7 @@ $resolutionTimeDistribution = $pdo->query("
     </div>
 
     <script src="script.js"></script>
-    <script src="chat.js"></script>
-
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
+    
 
     <script>
         // Enhanced Chart Configurations

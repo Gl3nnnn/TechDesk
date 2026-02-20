@@ -49,7 +49,7 @@ $total = (int)($count_stmt->fetchColumn() ?: 0);
 
 // Apply ordering and pagination
 $offset = ($page - 1) * $per_page;
-$select_sql = "SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, u.username, a.username AS agent_name, d.name AS department_name" . $from_join . $where;
+$select_sql = "SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, t.submitted_by_name, u.username, a.username AS agent_name, d.name AS department_name" . $from_join . $where;
 $select_sql .= " ORDER BY t.created_at DESC LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
 
 $stmt = $pdo->prepare($select_sql);
@@ -157,7 +157,7 @@ $priority_rows = $pdo->query("SELECT name, level FROM priorities ORDER BY level"
                     <tr>
                         <th class="id">Ticket Number</th>
                         <th class="title">Title</th>
-                        <th class="user">User</th>
+                        <th class="user">Submitter</th>
                         <th class="status">Status</th>
                         <th class="priority">Priority</th>
                         <th class="department">Department</th>
@@ -173,7 +173,7 @@ $priority_rows = $pdo->query("SELECT name, level FROM priorities ORDER BY level"
                         <tr>
                         <td><?php echo htmlspecialchars($ticket['ticket_number'] ?? 'N/A'); ?></td>
                         <td><?php echo htmlspecialchars($ticket['title'] ?? 'N/A'); ?></td>
-                        <td><?php echo htmlspecialchars($ticket['username'] ?? 'N/A'); ?></td>
+                        <td><?php echo htmlspecialchars($ticket['submitted_by_name'] ?? $ticket['username'] ?? 'N/A'); ?></td>
                         <td>
                             <?php
                             $status_class = '';
@@ -285,9 +285,6 @@ $priority_rows = $pdo->query("SELECT name, level FROM priorities ORDER BY level"
         </div>
     </div>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
 
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
 </body>
 </html>

@@ -39,7 +39,7 @@ $total = (int)($count_stmt->fetchColumn() ?: 0);
 
 // Apply ordering and pagination
 $offset = ($page - 1) * $per_page;
-$select_sql = "SELECT t.id, t.ticket_number, t.title, t.status, t.priority, t.department_id, t.created_at, t.closed_at, t.consumed_time, u.username, d.name AS department_name" . $from_join . $where;
+$select_sql = "SELECT t.id, t.ticket_number, t.title, t.status, t.priority, t.department_id, t.created_at, t.closed_at, t.consumed_time, t.submitted_by_name, u.username, d.name AS department_name" . $from_join . $where;
 $select_sql .= " ORDER BY t.closed_at DESC LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
 
 $stmt = $pdo->prepare($select_sql);
@@ -136,7 +136,7 @@ foreach ($priority_rows as $p) {
                         <th>Ticket Number</th>
                         <th>Title</th>
                         <?php if ($user_role == 'admin'): ?>
-                            <th>User</th>
+                            <th>Submitter</th>
                         <?php endif; ?>
                         <th>Status</th>
                         <th>Priority</th>
@@ -153,7 +153,7 @@ foreach ($priority_rows as $p) {
                         <td><?php echo htmlspecialchars($ticket['ticket_number'] ?? ''); ?></td>
                         <td><?php echo htmlspecialchars($ticket['title'] ?? ''); ?></td>
                         <?php if ($user_role == 'admin'): ?>
-                            <td><?php echo htmlspecialchars($ticket['username'] ?? 'N/A'); ?></td>
+                            <td><?php echo htmlspecialchars($ticket['submitted_by_name'] ?? $ticket['username'] ?? 'N/A'); ?></td>
                         <?php endif; ?>
                         <td><?php echo ucfirst($ticket['status'] ?? ''); ?></td>
                         <td>
@@ -246,9 +246,6 @@ foreach ($priority_rows as $p) {
         </div>
     </div>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
-
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
+ 
 </body>
 </html>

@@ -218,8 +218,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
     </div>
 
-    <script src="chat.js"></script>
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
+
 </body>
 </html>

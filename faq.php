@@ -86,9 +86,6 @@ $categories = $pdo->query("SELECT DISTINCT category FROM faq WHERE category IS N
         </div>
     </div>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
 
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
 </body>
 </html>

@@ -15,12 +15,12 @@ $messages = [];
 
 if ($ticket_id) {
     // Show ticket details with chat, including department name and creator name
-    $stmt = $pdo->prepare("SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, t.user_id, t.assigned_to, t.department_id, d.name AS department_name, u.username AS creator_name FROM tickets t LEFT JOIN departments d ON t.department_id = d.id LEFT JOIN users u ON t.user_id = u.id WHERE t.id = ? AND t.user_id = ?");
+    $stmt = $pdo->prepare("SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, t.user_id, t.assigned_to, t.department_id, t.submitted_by_name, d.name AS department_name, u.username AS creator_name FROM tickets t LEFT JOIN departments d ON t.department_id = d.id LEFT JOIN users u ON t.user_id = u.id WHERE t.id = ? AND t.user_id = ?");
     $stmt->execute([$ticket_id, $user_id]);
     $ticket = $stmt->fetch();
     if (!$ticket) {
         // Try to find by ticket_number if id not found
-        $stmt = $pdo->prepare("SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, t.user_id, t.assigned_to, t.department_id, d.name AS department_name, u.username AS creator_name FROM tickets t LEFT JOIN departments d ON t.department_id = d.id LEFT JOIN users u ON t.user_id = u.id WHERE t.ticket_number = ? AND t.user_id = ?");
+        $stmt = $pdo->prepare("SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, t.user_id, t.assigned_to, t.department_id, t.submitted_by_name, d.name AS department_name, u.username AS creator_name FROM tickets t LEFT JOIN departments d ON t.department_id = d.id LEFT JOIN users u ON t.user_id = u.id WHERE t.ticket_number = ? AND t.user_id = ?");
         $stmt->execute([$ticket_id, $user_id]);
         $ticket = $stmt->fetch();
     }
@@ -104,7 +104,7 @@ if ($ticket_id) {
     
     // Apply ordering and pagination
     $offset = ($page - 1) * $per_page;
-    $select_sql = "SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, d.name AS department_name" . $from_join . $where;
+    $select_sql = "SELECT t.id, t.ticket_number, t.title, t.description, t.category, t.priority, t.status, t.created_at, t.closed_at, t.archived, t.consumed_time, t.submitted_by_name, d.name AS department_name" . $from_join . $where;
     $select_sql .= " ORDER BY t.created_at DESC LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
     
     $stmt = $pdo->prepare($select_sql);
@@ -188,6 +188,7 @@ foreach ($priority_rows as $p) {
             ?>
             <p><strong>Priority:</strong> <span class="badge <?php echo $detailBg; ?> priority-<?php echo $detailClass; ?>"><?php echo $detailPriority ? ucfirst($detailPriority) : 'N/A'; ?></span></p>
             <p><strong>Department:</strong> <?php echo htmlspecialchars($ticket['department_name'] ?? 'N/A'); ?></p>
+            <p><strong>Submitter:</strong> <span class="user-icon"></span> <?php echo htmlspecialchars($ticket['submitted_by_name'] ?? $ticket['creator_name'] ?? 'N/A'); ?></p>
             <p><strong>Created By:</strong> <span class="user-icon"></span> <?php echo htmlspecialchars($ticket['creator_name'] ?? 'N/A'); ?></p>
             <p><strong>Created At:</strong> <?php echo $ticket['created_at'] ?? 'N/A'; ?></p>
             <p><strong>Consumed Time:</strong> <?php
@@ -313,6 +314,7 @@ foreach ($priority_rows as $p) {
                         <tr>
                             <th>Ticket Number</th>
                             <th>Title</th>
+                            <th>Submitter</th>
                             <th>Status</th>
                             <th>Priority</th>
                             <th>Department</th>
@@ -327,6 +329,7 @@ foreach ($priority_rows as $p) {
                         <tr>
                             <td><?php echo htmlspecialchars($ticket['ticket_number'] ?? 'N/A'); ?></td>
                             <td><?php echo htmlspecialchars($ticket['title'] ?? 'N/A'); ?></td>
+                            <td><?php echo htmlspecialchars($ticket['submitted_by_name'] ?? 'N/A'); ?></td>
                             <td>
                                 <?php
                                 $status_class = '';
@@ -431,7 +434,6 @@ foreach ($priority_rows as $p) {
         <?php endif; ?>
     </div>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
     <script>
         // Initialize tooltips for tracker
         document.addEventListener('DOMContentLoaded', function() {
@@ -618,8 +620,5 @@ foreach ($priority_rows as $p) {
         });
       });
     </script>
-
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
 </body>
 </html>

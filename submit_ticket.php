@@ -36,6 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $department_id = $_POST['department_id'] ?? null;
     $assigned_to = $_POST['assigned_to'] ?? null;
+    // Handle submitted_by_name - check for custom name first
+    $submitted_by_name = $_POST['submitted_by_name'] ?? null;
+    if (isset($_POST['submitted_by_name_custom']) && !empty($_POST['submitted_by_name_custom'])) {
+        $submitted_by_name = $_POST['submitted_by_name_custom'];
+    }
 
     try {
         // Generate ticket number: YYYY-MM-DD-NNN (sequential per day)
@@ -58,9 +63,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         while ($attempts < 5) {
             $ticket_number = $prefix . str_pad($nextSequence, 3, '0', STR_PAD_LEFT);
             try {
-                $stmt = $pdo->prepare("INSERT INTO tickets (ticket_number, title, description, category, priority, user_id, department_id, assigned_to, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $stmt = $pdo->prepare("INSERT INTO tickets (ticket_number, title, description, category, priority, user_id, submitted_by_name, department_id, assigned_to, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                 $status = $assigned_to ? 'assigned' : 'open';
-                $stmt->execute([$ticket_number, $title, $description, $category, $priority, $user_id, $department_id, $assigned_to, $status]);
+                $stmt->execute([$ticket_number, $title, $description, $category, $priority, $user_id, $submitted_by_name, $department_id, $assigned_to, $status]);
                 $ticket_id = $pdo->lastInsertId();
                 break; // success
             } catch (PDOException $e) {
@@ -143,6 +148,9 @@ $departments = $pdo->query("SELECT id, name FROM departments")->fetchAll();
 $admins = $pdo->query("SELECT id, username FROM users WHERE role IN ('admin', 'top_admin') ORDER BY username")->fetchAll();
 // Load priorities defined in Admin Settings
 $priorities = $pdo->query("SELECT name FROM priorities ORDER BY level")->fetchAll(PDO::FETCH_COLUMN);
+// Fetch all users for submitter selection
+$all_users = $pdo->query("SELECT id, username FROM users WHERE status = 'active' ORDER BY username")->fetchAll();
+$current_username = $_SESSION['username'] ?? '';
 
 ?>
 
@@ -164,6 +172,36 @@ $priorities = $pdo->query("SELECT name FROM priorities ORDER BY level")->fetchAl
             <div class="mb-3">
                 <label for="title" class="form-label"><span style="margin-right: 6px;">📝</span>Title</label>
                 <input type="text" name="title" id="title" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="submitted_by_name" class="form-label"><span style="margin-right: 6px;">👤</span>Submitter Name</label>
+                <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                    <select name="submitted_by_name" id="submitted_by_name" class="form-select">
+                        <option value="">-- Select User --</option>
+                        <option value="custom">-- Enter Custom Name --</option>
+                        <?php foreach ($all_users as $user): ?>
+                            <option value="<?php echo htmlspecialchars($user['username']); ?>" <?php echo ($user['username'] === $current_username) ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($user['username']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input type="text" name="submitted_by_name_custom" id="submitted_by_name_custom" class="form-control mt-2" placeholder="Or enter custom name" style="display: none;">
+                    <script>
+                        document.getElementById('submitted_by_name').addEventListener('change', function() {
+                            var customInput = document.getElementById('submitted_by_name_custom');
+                            if (this.value === 'custom') {
+                                customInput.style.display = 'block';
+                                customInput.required = true;
+                            } else {
+                                customInput.style.display = 'none';
+                                customInput.required = false;
+                                customInput.value = '';
+                            }
+                        });
+                    </script>
+                <?php else: ?>
+                    <input type="text" name="submitted_by_name" id="submitted_by_name" class="form-control" placeholder="Enter submitter name (optional)" value="<?php echo htmlspecialchars($current_username); ?>">
+                <?php endif; ?>
             </div>
             <div class="mb-3">
                 <label for="description" class="form-label"><span style="margin-right: 6px;">🗒️</span>Description</label>
@@ -218,9 +256,6 @@ $priorities = $pdo->query("SELECT name FROM priorities ORDER BY level")->fetchAl
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
 
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
 </body>
 </html>

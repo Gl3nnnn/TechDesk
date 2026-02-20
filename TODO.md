@@ -1,8 +1,18 @@
-# TODO: Integrate OpenAI API into Chat Widget
+# TODO - Add Submitter Feature
 
-- [x] Add OpenAI API call function to chat_widget.js
-- [x] Modify handleSubmit to use API instead of getAutoResponse
-- [x] Add error handling with fallback to auto-responses
-- [x] Test the integration (simulate or run locally)
-- [x] Include chat widget in index.php
-- [x] Include chat widget in all user-accessible pages (view_tickets.php, admin_dashboard.php, submit_ticket.php, profile.php, login.php, register.php, faq.php, update_ticket.php, notifications.php, user_management.php, admin_analytics.php, admin_faq.php, admin_reports.php, admin_settings.php, audit_logs.php, archive_tickets.php, backup.php)
+## Database Changes
+- [x] Create migration file to add `submitted_by_name` column to tickets table
+
+## Submit Ticket Page (submit_ticket.php)
+- [x] Add submitter selection dropdown
+- [x] Handle form submission with selected submitter
+
+## View Tickets Page (view_tickets.php)
+- [x] Display submitter name in ticket details
+- [x] Display submitter name in ticket list
+
+## Admin Dashboard (admin_dashboard.php)
+- [x] Display submitter name in ticket list
+
+## Update Ticket Page (update_ticket.php)
+- [x] Display submitter name in ticket details

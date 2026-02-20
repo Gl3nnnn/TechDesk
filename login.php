@@ -307,8 +307,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             cont.appendChild(b);
         }
     </script>
-    <script src="chat.js"></script>
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
+
 </body>
 </html>

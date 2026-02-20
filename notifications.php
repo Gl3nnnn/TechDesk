@@ -125,9 +125,6 @@ $unread_count = $unread_count->fetchColumn();
         });
     </script>
     <script src="script.js"></script>
-    <script src="chat.js"></script>
 
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
 </body>
 </html>

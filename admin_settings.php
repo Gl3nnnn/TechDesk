@@ -260,10 +260,7 @@ $departments = $pdo->query("SELECT * FROM departments ORDER BY name")->fetchAll(
     </div>
 
     <script src="script.js"></script>
-    <script src="chat.js"></script>
-
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
+   
 
     <script>
         // Handle delete button clicks

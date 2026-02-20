@@ -15,12 +15,12 @@ if (!$id) {
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT id, ticket_number, title, description, category, priority, status, created_at, closed_at, archived, consumed_time, user_id, assigned_to, department_id FROM tickets WHERE id = ?");
+$stmt = $pdo->prepare("SELECT id, ticket_number, title, description, category, priority, status, created_at, closed_at, archived, consumed_time, user_id, submitted_by_name, assigned_to, department_id FROM tickets WHERE id = ?");
 $stmt->execute([$id]);
 $ticket = $stmt->fetch();
 if (!$ticket) {
     // Try to find by ticket_number if id not found
-    $stmt = $pdo->prepare("SELECT id, ticket_number, title, description, category, priority, status, created_at, closed_at, archived, consumed_time, user_id, assigned_to, department_id FROM tickets WHERE ticket_number = ?");
+    $stmt = $pdo->prepare("SELECT id, ticket_number, title, description, category, priority, status, created_at, closed_at, archived, consumed_time, user_id, submitted_by_name, assigned_to, department_id FROM tickets WHERE ticket_number = ?");
     $stmt->execute([$id]);
     $ticket = $stmt->fetch();
     if ($ticket) {
@@ -200,6 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         ?>
         <p><strong>Status:</strong> <span class="badge <?php echo $statusBg; ?> status-<?php echo $detailStatus; ?>"><?php echo ucfirst($detailStatus ?: 'N/A'); ?></span></p>
         <p><strong>Priority:</strong> <span class="badge <?php echo $detailBg; ?> priority-<?php echo $detailClass; ?>"><?php echo $detailPriority ? ucfirst($detailPriority) : 'N/A'; ?></span></p>
+        <p><strong>Submitter:</strong> <?php echo htmlspecialchars($ticket['submitted_by_name'] ?? 'N/A'); ?></p>
         <p><strong>Consumed Time:</strong> <?php
             if (!empty($ticket['closed_at']) && !empty($ticket['created_at'])) {
                 $diff = strtotime($ticket['closed_at']) - strtotime($ticket['created_at']);
@@ -520,9 +521,5 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             });
         });
     </script>
-    <script src="chat.js"></script>
-
-    <!-- Include Chat Widget -->
-    <?php include 'chat_widget.php'; ?>
 </body>
 </html>

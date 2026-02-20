@@ -3,10 +3,10 @@
 // This file contains all security-related settings and configurations
 
 // Database Configuration
-define('DB_HOST', 'sql204.infinityfree.com');
+define('DB_HOST', 'localhost');
 define('DB_NAME', 'if0_40163162_helpdesk');
-define('DB_USER', 'if0_40163162'); // Change this in production
-define('DB_PASS', 'Patrickict01'); // Change this in production
+define('DB_USER', 'root'); // Change this in production
+define('DB_PASS', ''); // Change this in production
 
 // Security Settings
 define('SESSION_LIFETIME', 86400); // 24 hours
